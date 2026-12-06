@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchIssue } from '../api';
-import type { IssueDetail } from '../types';
+import { useAsync } from '../lib/useAsync';
 
 function partyBadgeClass(party: string): string {
   const p = party.toLowerCase();
@@ -26,20 +26,11 @@ function snippetText(text: string, maxLen = 180): string {
 
 export default function IssueDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [issue, setIssue] = useState<IssueDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
-    fetchIssue(id)
-      .then(setIssue)
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load issue'),
-      )
-      .finally(() => setLoading(false));
-  }, [id]);
+  const load = useCallback(() => fetchIssue(id ?? ''), [id]);
+  const { data: issue, loading, error } = useAsync(
+    id ? load : null,
+    'Failed to load issue',
+  );
 
   if (loading) {
     return (

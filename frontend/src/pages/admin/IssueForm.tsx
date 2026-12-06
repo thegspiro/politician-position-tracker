@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchIssue, createIssue, updateIssue } from '../../api';
-import { useToast } from '../../Toast';
+import { useToast } from '../../useToast';
 
 export default function IssueForm() {
   const navigate = useNavigate();

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchStatements, fetchPoliticians, fetchIssues } from '../api';
-import type { Statement, Politician, Issue } from '../types';
+import { useAsync } from '../lib/useAsync';
+import type { Politician, Issue } from '../types';
 
 function partyBadgeClass(party: string): string {
   const p = party.toLowerCase();
@@ -78,12 +79,8 @@ function snippetText(text: string, maxLen = 180): string {
 type SortOption = 'newest' | 'oldest' | 'politician-az';
 
 export default function TimelinePage() {
-  const [statements, setStatements] = useState<Statement[]>([]);
-  const [totalResults, setTotalResults] = useState(0);
   const [politicians, setPoliticians] = useState<Politician[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
   const [selectedPolitician, setSelectedPolitician] = useState('');
@@ -102,27 +99,22 @@ export default function TimelinePage() {
       });
   }, []);
 
-  const loadStatements = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    fetchStatements({
-      search: search || undefined,
-      politician_id: selectedPolitician || undefined,
-      issue_id: selectedIssue || undefined,
-    })
-      .then((data) => {
-        setStatements(data.items);
-        setTotalResults(data.total);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : 'Failed to load statements');
-      })
-      .finally(() => setLoading(false));
-  }, [search, selectedPolitician, selectedIssue]);
-
-  useEffect(() => {
-    loadStatements();
-  }, [loadStatements]);
+  const loadStatements = useCallback(
+    () =>
+      fetchStatements({
+        search: search || undefined,
+        politician_id: selectedPolitician || undefined,
+        issue_id: selectedIssue || undefined,
+      }),
+    [search, selectedPolitician, selectedIssue],
+  );
+  const {
+    data: statementPage,
+    loading,
+    error,
+    reload,
+  } = useAsync(loadStatements, 'Failed to load statements');
+  const totalResults = statementPage?.total ?? 0;
 
   // Debounced search
   const [searchInput, setSearchInput] = useState('');
@@ -133,7 +125,7 @@ export default function TimelinePage() {
 
   // Client-side sorting
   const sortedStatements = useMemo(() => {
-    const sorted = [...statements];
+    const sorted = [...(statementPage?.items ?? [])];
     switch (sortBy) {
       case 'newest':
         sorted.sort(
@@ -156,7 +148,7 @@ export default function TimelinePage() {
         break;
     }
     return sorted;
-  }, [statements, sortBy]);
+  }, [statementPage, sortBy]);
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
@@ -236,7 +228,7 @@ export default function TimelinePage() {
         <div className="text-center py-16">
           <p className="text-[var(--color-danger)] mb-4">{error}</p>
           <button
-            onClick={loadStatements}
+            onClick={reload}
             className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition"
           >
             Retry

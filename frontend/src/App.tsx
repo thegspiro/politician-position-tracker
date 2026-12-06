@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, NavLink, Link } from 'react-router-dom';
 import { useState } from 'react';
-import { ThemeProvider, useTheme } from './ThemeContext';
+import { ThemeProvider } from './ThemeContext';
+import { useTheme } from './useTheme';
 import { AuthProvider } from './AuthContext';
 import { ToastProvider } from './Toast';
 import TimelinePage from './pages/TimelinePage';
