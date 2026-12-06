@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchPolitician } from '../api';
-import type { PoliticianDetail } from '../types';
+import { useAsync } from '../lib/useAsync';
 
 function partyBadgeClass(party: string): string {
   const p = party.toLowerCase();
@@ -26,20 +26,11 @@ function snippetText(text: string, maxLen = 180): string {
 
 export default function PoliticianDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [politician, setPolitician] = useState<PoliticianDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
-    fetchPolitician(id)
-      .then(setPolitician)
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load politician'),
-      )
-      .finally(() => setLoading(false));
-  }, [id]);
+  const load = useCallback(() => fetchPolitician(id ?? ''), [id]);
+  const { data: politician, loading, error } = useAsync(
+    id ? load : null,
+    'Failed to load politician',
+  );
 
   if (loading) {
     return (
