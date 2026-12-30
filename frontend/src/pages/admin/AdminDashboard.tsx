@@ -11,8 +11,8 @@ import {
   importData,
 } from '../../api';
 import type { Politician, Issue, Statement } from '../../types';
-import { useAuth } from '../../AuthContext';
-import { useToast } from '../../Toast';
+import { useAuth } from '../../useAuth';
+import { useToast } from '../../useToast';
 import LoginPage from './LoginPage';
 
 export default function AdminDashboard() {

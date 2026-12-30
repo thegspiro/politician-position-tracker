@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchPolitician, createPolitician, updatePolitician } from '../../api';
-import { useToast } from '../../Toast';
+import { useToast } from '../../useToast';
 
 const PARTIES = ['Democrat', 'Republican', 'Independent', 'Libertarian', 'Green', 'Other'];
 

@@ -9,7 +9,7 @@ import {
   uploadFile,
 } from '../../api';
 import type { Politician, Issue, Source, SourceInput } from '../../types';
-import { useToast } from '../../Toast';
+import { useToast } from '../../useToast';
 import SourceListEditor from '../../components/SourceListEditor';
 
 const PLATFORMS = ['X', 'Bluesky', 'Truth Social', 'YouTube'];

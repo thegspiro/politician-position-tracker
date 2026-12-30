@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchStatement } from '../api';
+import { useAsync } from '../lib/useAsync';
 import AnalysisMarkdown from '../components/AnalysisMarkdown';
 import BibliographySection from '../components/BibliographySection';
 import SourceCard from '../components/SourceCard';
 import { getYouTubeVideoId } from '../lib/embeds';
-import type { CitationStyle, Source, Statement } from '../types';
+import type { CitationStyle, Source } from '../types';
 
 function partyBadgeClass(party: string): string {
   const p = party.toLowerCase();
@@ -317,23 +318,14 @@ function SourceSection({
 
 export default function StatementDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [statement, setStatement] = useState<Statement | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => fetchStatement(id ?? ''), [id]);
+  const { data: statement, loading, error } = useAsync(
+    id ? load : null,
+    'Failed to load statement',
+  );
   // Shared with the source cards so a card's citation and the reference list
   // never show different styles at the same time.
   const [citationStyle, setCitationStyle] = useState<CitationStyle | null>(null);
-
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
-    fetchStatement(id)
-      .then(setStatement)
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load statement'),
-      )
-      .finally(() => setLoading(false));
-  }, [id]);
 
   if (loading) {
     return (
